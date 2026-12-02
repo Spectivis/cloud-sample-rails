@@ -1,17 +1,15 @@
 <!DOCTYPE html>
-<html>
+<html lang="en" data-framework="rails">
   <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
     <title><%= content_for(:title) || "Spectivis Cloud sample: Rails" %></title>
-    <meta name="viewport" content="width=device-width,initial-scale=1">
     <%= csrf_meta_tags %>
     <%= csp_meta_tag %>
-
-    <%= stylesheet_link_tag :app %>
+    <%= stylesheet_link_tag "starter" %>
   </head>
 
   <body>
-    <main>
-      <%= yield %>
-    </main>
+    <%= yield %>
   </body>
 </html>

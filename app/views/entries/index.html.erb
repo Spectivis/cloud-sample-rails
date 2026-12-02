@@ -1,28 +1,99 @@
 <% content_for :title, "Spectivis Cloud sample: Rails" %>
+<div class="page">
+  <header class="top">
+    <span class="host"><%= request.host %></span>
+    <nav>
+      <a href="#guestbook">Guestbook</a>
+      <a class="outline" href="https://spectivis.com">Spectivis Cloud</a>
+    </nav>
+  </header>
 
-<h1>Guestbook</h1>
-<p>A small Rails guestbook on Spectivis Cloud. Entries are rows in the database.</p>
+  <main>
+    <section class="welcome">
+      <div class="welcome-copy">
+        <h1>Your starter Rails app</h1>
+        <p class="intro">Hosted on Spectivis Cloud. This guestbook uses each part of the platform. Edit <code>app/views/<wbr>entries/index.html.erb</code>, push, and the new version goes live.</p>
 
-<ul class="facts">
-  <li>Database: entries live in the database.</li>
-  <li>Queue: new entries show "processed" once the worker handles them.</li>
-</ul>
+        <ul class="services">
+          <li>
+            <span class="name">Database</span>
+            <span class="detail"><span class="state ok">Connected</span> &middot; <%= pluralize(@entries.size, "entry", plural: "entries") %> shown</span>
+          </li>
+          <li>
+            <span class="name">Queue</span>
+            <span class="detail">New entries show "processed" once the worker handles them.</span>
+          </li>
+          <li>
+            <span class="name">Scheduler</span>
+            <span class="detail">
+              <% if @heartbeat %>
+                <span class="state ok">Running</span> &middot; last heartbeat <%= @heartbeat.utc.strftime("%H:%M") %> UTC
+              <% else %>
+                <span class="state wait">Waiting</span> &middot; the first heartbeat arrives within a minute
+              <% end %>
+            </span>
+          </li>
+          <li>
+            <span class="name">Uploads</span>
+            <span class="detail">Photos are saved under <code>storage</code>.</span>
+          </li>
+        </ul>
 
-<%= form_with url: entries_path do |form| %>
-  <%= form.text_field :name, required: true, maxlength: 80, placeholder: "Your name" %>
-  <%= form.text_area :message, required: true, maxlength: 500, placeholder: "Your message" %>
-  <%= form.submit "Add entry" %>
-<% end %>
+        <div class="actions">
+          <a class="button" href="#guestbook">Sign the guestbook</a>
+          <a class="button quiet" href="https://spectivis.com">Open Spectivis Cloud</a>
+        </div>
+      </div>
 
-<% if @entries.any? %>
-  <ul class="entries">
-    <% @entries.each do |entry| %>
-      <li>
-        <div><strong><%= entry.name %></strong> <small><%= entry.processed_at ? "Processed" : "Waiting for the queue worker" %></small></div>
-        <p><%= entry.message %></p>
-      </li>
-    <% end %>
-  </ul>
-<% else %>
-  <p>No entries yet.</p>
-<% end %>
+      <div class="panel" aria-hidden="true">
+        <dl class="panel-meta">
+          <div><dt>Framework</dt><dd>Rails <%= Rails.version %></dd></div>
+          <div><dt>Runtime</dt><dd>Ruby <%= RUBY_VERSION.split(".").first(2).join(".") %></dd></div>
+        </dl>
+        <div class="panel-word">Rails</div>
+      </div>
+    </section>
+
+    <section class="guestbook" id="guestbook">
+      <div>
+        <h2>Sign the guestbook</h2>
+        <p class="sub">Entries are stored in the database and passed to the queue worker.</p>
+        <%= form_with url: entries_path, class: "form", multipart: true do |form| %>
+          <label class="field">Name <%= form.text_field :name, value: @entry.name, required: true, maxlength: 80, autocomplete: "name" %></label>
+          <label class="field">Message <%= form.text_area :message, value: @entry.message, required: true, maxlength: 500 %></label>
+          <label class="field">Photo <small>Optional, up to 2 MB</small><%= form.file_field :photo, accept: "image/*" %></label>
+          <% @entry.errors.full_messages.each do |message| %>
+            <p class="error"><%= message %></p>
+          <% end %>
+          <%= form.button "Add entry", class: "button", type: "submit" %>
+        <% end %>
+      </div>
+
+      <div>
+        <h2>Entries</h2>
+        <p class="sub">Newest first.</p>
+        <% if @entries.empty? %>
+          <p class="empty">No entries yet.</p>
+        <% else %>
+          <ul class="entries">
+            <% @entries.each do |entry| %>
+              <li>
+                <div class="who"><strong><%= entry.name %></strong><span class="when"><%= entry.created_at.utc.strftime("%b %-d, %H:%M") %> UTC</span></div>
+                <p><%= entry.message %></p>
+                <% if entry.photo.attached? %>
+                  <%= image_tag rails_storage_proxy_path(entry.photo), alt: "Photo from #{entry.name}", loading: "lazy" %>
+                <% end %>
+                <span class="tag"><%= entry.processed_at ? "Processed" : "Waiting for the queue worker" %></span>
+              </li>
+            <% end %>
+          </ul>
+        <% end %>
+      </div>
+    </section>
+  </main>
+
+  <footer class="foot">
+    <span>Rails <%= Rails.version %> on Ruby <%= RUBY_VERSION.split(".").first(2).join(".") %></span>
+    <a href="https://spectivis.com">spectivis.com</a>
+  </footer>
+</div>

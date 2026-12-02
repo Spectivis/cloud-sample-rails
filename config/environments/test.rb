@@ -41,5 +41,6 @@ Rails.application.configure do
   config.action_controller.raise_on_missing_callback_actions = true
 
   # Run jobs inline through the test adapter instead of Solid Queue.
+  config.active_storage.service = :test
   config.active_job.queue_adapter = :test
 end

@@ -1,0 +1,8 @@
+# Uploads go to the storage folder, which Spectivis Cloud keeps across deploys.
+test:
+  service: Disk
+  root: <%= Rails.root.join("tmp/storage") %>
+
+local:
+  service: Disk
+  root: <%= Rails.root.join("storage") %>
