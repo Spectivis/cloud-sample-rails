@@ -1,0 +1,22 @@
+# SQLite for local development and tests. Attach a database in production:
+# Spectivis Cloud sets DATABASE_URL, which this file hands to Active Record.
+# A trilogy:// URL connects with Trilogy (MySQL/MariaDB), a postgres:// URL
+# with the pg gem.
+default: &default
+  max_connections: <%= ENV.fetch("RAILS_MAX_THREADS", 5) %>
+  timeout: 5000
+
+development:
+  <<: *default
+  adapter: sqlite3
+  database: storage/development.sqlite3
+
+test:
+  <<: *default
+  adapter: sqlite3
+  database: storage/test.sqlite3
+
+production:
+  <<: *default
+  adapter: trilogy
+  url: <%= ENV["DATABASE_URL"] %>

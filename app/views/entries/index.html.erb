@@ -1,0 +1,28 @@
+<% content_for :title, "Spectivis Cloud sample: Rails" %>
+
+<h1>Guestbook</h1>
+<p>A small Rails guestbook on Spectivis Cloud. Entries are rows in the database.</p>
+
+<ul class="facts">
+  <li>Database: entries live in the database.</li>
+  <li>Queue: new entries show "processed" once the worker handles them.</li>
+</ul>
+
+<%= form_with url: entries_path do |form| %>
+  <%= form.text_field :name, required: true, maxlength: 80, placeholder: "Your name" %>
+  <%= form.text_area :message, required: true, maxlength: 500, placeholder: "Your message" %>
+  <%= form.submit "Add entry" %>
+<% end %>
+
+<% if @entries.any? %>
+  <ul class="entries">
+    <% @entries.each do |entry| %>
+      <li>
+        <div><strong><%= entry.name %></strong> <small><%= entry.processed_at ? "Processed" : "Waiting for the queue worker" %></small></div>
+        <p><%= entry.message %></p>
+      </li>
+    <% end %>
+  </ul>
+<% else %>
+  <p>No entries yet.</p>
+<% end %>
