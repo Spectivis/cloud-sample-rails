@@ -1,4 +1,4 @@
-# Solid Queue runs these inside bin/jobs, so no separate scheduler process is needed.
+# Solid Queue runs these wherever it runs (inside Puma in production, bin/jobs in development), so no separate scheduler process is needed.
 default: &default
   heartbeat:
     class: HeartbeatJob

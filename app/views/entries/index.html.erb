@@ -21,7 +21,7 @@
           </li>
           <li>
             <span class="name">Queue</span>
-            <span class="detail">New entries show "processed" once the worker handles them.</span>
+            <span class="detail">New entries show "processed" once their job has run.</span>
           </li>
           <li>
             <span class="name">Scheduler</span>
@@ -57,7 +57,7 @@
     <section class="guestbook" id="guestbook">
       <div>
         <h2>Sign the guestbook</h2>
-        <p class="sub">Entries are stored in the database and passed to the queue worker.</p>
+        <p class="sub">Entries are stored in the database and queued as a job.</p>
         <%= form_with url: entries_path, class: "form", multipart: true do |form| %>
           <label class="field">Name <%= form.text_field :name, value: @entry.name, required: true, maxlength: 80, autocomplete: "name" %></label>
           <label class="field">Message <%= form.text_area :message, value: @entry.message, required: true, maxlength: 500 %></label>
@@ -83,7 +83,7 @@
                 <% if entry.photo.attached? %>
                   <%= image_tag rails_storage_proxy_path(entry.photo), alt: "Photo from #{entry.name}", loading: "lazy" %>
                 <% end %>
-                <span class="tag"><%= entry.processed_at ? "Processed" : "Waiting for the queue worker" %></span>
+                <span class="tag"><%= entry.processed_at ? "Processed" : "Waiting for the queue" %></span>
               </li>
             <% end %>
           </ul>

@@ -9,7 +9,7 @@ class EntriesTest < ActionDispatch::IntegrationTest
     assert_response :success
     assert_select "h1", "Your starter Rails app"
     assert_includes response.body, "Hello"
-    assert_includes response.body, "Waiting for the queue worker"
+    assert_includes response.body, "Waiting for the queue"
   end
 
   test "posting adds an entry and enqueues the job" do
