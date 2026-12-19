@@ -1,0 +1,35 @@
+# The Rails tests (SQLite) and the seeds on every pull request and push to
+# main: the steps of bin/ci (config/ci.rb) without its local setup. A public
+# repository: GitHub's hosted runners cost nothing here, and it cannot call
+# the shared workflows in the private Spectivis/platform.
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    paths-ignore: ["**/*.md"]
+
+# A new push to a pull request cancels its older run.
+concurrency:
+  group: ci-${{ github.event_name == 'pull_request' && github.ref || github.sha }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    env:
+      RAILS_ENV: test
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: ruby/setup-ruby@d04e0ade5751d863a3a446549819cebffb0a6973 # v1.349.0
+        with:
+          ruby-version: .ruby-version
+          bundler-cache: true
+      - run: bin/rails db:prepare
+      - run: bin/rails test
+      - run: bin/rails db:seed:replant
